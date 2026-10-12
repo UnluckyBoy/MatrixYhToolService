@@ -50,6 +50,14 @@ namespace MatrixYhToolService.MatrixTool
         {
             "hilistLsh", "hilistCode", "hilistLmtpricType", "begndate", "insuAdmdvs", "overlmtDspoWay","enddate", "hilistPricUplmtAmt"
         };
+        private static readonly string[] call91CColumnKeys = new[]
+        {
+            "hilistLsh", "hilistCode", "hilistLmtpricType", "begndate", "insuAdmdvs", "selfpayPropType","enddate", "selfpayProp"
+        };
+        private static readonly string[] call91DColumnKeys = new[]
+        {
+            "hilistLsh", "fixmedinsCode", "fixmedinsName", "hilistLmtpricType", "hilistCode", "hilistName","insuAdmdvs", "begndate","enddate","overlmtDspoWay","hilistPricUplmtAmt"
+        };
 
         /// <summary>
         /// 45交易
@@ -105,6 +113,12 @@ namespace MatrixYhToolService.MatrixTool
                     break;
                 case "91B":
                     columnKeys = call91BColumnKeys;
+                    break;
+                case "91C":
+                    columnKeys = call91CColumnKeys;
+                    break;
+                case "91D":
+                    columnKeys = call91DColumnKeys;
                     break;
                 default:
                     columnKeys = Array.Empty<string>();
