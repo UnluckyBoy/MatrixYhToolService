@@ -80,8 +80,10 @@ var app = builder.Build();
 var loggerFactory = app.Services.GetRequiredService<ILoggerFactory>();
 MatrixLogHelper.Initialize(loggerFactory);
 
+// IIS发布时，要注释
 app.Urls.Add("http://*:8023"); // 监听HTTP IP端口
-//app.Urls.Add("https://*:44372");
+
+//app.Urls.Add("https://*:44372");//初始值
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
