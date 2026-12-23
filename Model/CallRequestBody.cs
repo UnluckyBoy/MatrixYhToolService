@@ -35,6 +35,8 @@
         public string? insuranceMethod { get; set; }//执行社会保险办法
         /**42参数**/
 
+        /**H28a参数：regisNum（就诊编号）、orgCode（定点医疗机构编码）复用已有字段**/
+
         /**H7103参数**/
         public string? omsgId { get; set; }//医保报文ID
 

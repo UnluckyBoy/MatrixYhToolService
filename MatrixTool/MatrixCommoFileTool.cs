@@ -23,6 +23,24 @@ namespace MatrixYhToolService.MatrixTool
             "settlementMsgId", "insuranceWalletPayAmount"
         };
 
+        /// <summary>
+        /// H28a交易输出文件列（按就诊编号查询入出院信息）
+        /// AAC001->pCode, AAC003->pName, AAC004->pGend, AKA130->payType, YKC023->inHosStatus,
+        /// YKC009->medicalRecordNum, YKC010->inHosNum, AKC192->inHosDate, AKC193->inHosDiagnosis,
+        /// YKC011->inHosDepartment, YKC012->inHosBedNum, YKC013->inHosOpreator, YKC014->inHosOpreatDate,
+        /// AKC195->outHosReason, AKC194->outHosDate, AKC196->outHosDiagnosis,
+        /// YKC015->outHosDepartment, YKC016->outHosBedNum, YKC017->outHosOpreator, YKC018->outHosOpreatDate,
+        /// AAE013->remark, YKB065->insuranceMethod
+        /// </summary>
+        private static readonly string[] callH28aColumnKeys = new[]
+        {
+            "pCode", "pName", "pGend", "payType", "inHosStatus",
+            "medicalRecordNum", "inHosNum", "inHosDate", "inHosDiagnosis",
+            "inHosDepartment", "inHosBedNum", "inHosOpreator", "inHosOpreatDate", "outHosReason",
+            "outHosDate", "outHosDiagnosis", "outHosDepartment", "outHosBedNum", "outHosOpreator",
+            "outHosOpreatDate", "remark", "insuranceMethod"
+        };
+
         private static readonly string[] callH28bColumnKeys = new[]
         {
             "regisNum", "pCode", "pName", "pGend", "payType", "inHosStatus",
@@ -101,6 +119,9 @@ namespace MatrixYhToolService.MatrixTool
                     break;
                 case "47":
                     columnKeys = call47ColumnKeys;
+                    break;
+                case "H28a":
+                    columnKeys = callH28aColumnKeys;
                     break;
                 case "H28b":
                     columnKeys = callH28bColumnKeys;

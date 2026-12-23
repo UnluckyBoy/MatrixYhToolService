@@ -12,6 +12,12 @@
                     <prm_aac001>{pCode}</prm_aac001>
                     <prm_outputfile>{outputFilePath}</prm_outputfile>
                 </input>",
+            ["H28a"] = @"<?xml version=""1.0"" encoding=""GBK"" standalone=""yes"" ?>
+                <input>
+                    <prm_akc190>{regisNum}</prm_akc190>
+                    <prm_akb020>{orgCode}</prm_akb020>
+                    <prm_outputfile>{outputFilePath}</prm_outputfile>
+                </input>",
             ["H28b"] = @"<?xml version=""1.0"" encoding=""GBK"" standalone=""yes"" ?>
                 <input>
                     <prm_begindate>{beginDate}</prm_begindate>

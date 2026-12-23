@@ -51,6 +51,8 @@ namespace MatrixYhToolService.MatrixServices
                     return await Submit45Call(request);
                 case "47":
                     return await Submit47Call(request);
+                case "H28a":
+                    return await SubmitH28aCall(request);
                 case "H28b":
                     return await SubmitH28bCall(request);
                 case "H7103":
@@ -452,6 +454,80 @@ namespace MatrixYhToolService.MatrixServices
             }
         }
 
+
+        /// <summary>
+        /// H28a交易-按就诊编号查询入出院信息
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        private async Task<MatrixWebResponse> SubmitH28aCall(CallRequestBody request)
+        {
+            if (string.IsNullOrWhiteSpace(request.regisNum))
+            {
+                MatrixLogHelper.LogWarning($"{request.callNum}交易缺少就诊编号 regisNum");
+                return MatrixWebResponse.Failure(null, "就诊编号(regisNum)不能为空");
+            }
+
+            // 准备文件路径
+            string contentRootPath = _env.ContentRootPath;
+            var callH28Path = _configuration["FileStorage:Call47Path"];
+            var tempFolderPath = Path.Combine(contentRootPath, MatrixStringTool.checkStr(callH28Path, "Call47"));
+
+            if (!Directory.Exists(tempFolderPath))
+                Directory.CreateDirectory(tempFolderPath);
+
+            string timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff");
+            string tempFileName = $"{timestamp}.txt";
+            string outputFilePath = Path.Combine(tempFolderPath, tempFileName);
+
+            // 生成 XML 参数
+            var parameters = new Dictionary<string, string>
+            {
+                ["regisNum"] = request.regisNum,
+                ["orgCode"] = MatrixStringTool.checkStr(request.orgCode, tempOrgCode),
+                ["outputFilePath"] = outputFilePath
+            };
+            string tempXmlParameter = MatrixXmlTemplate.GenerateXml(request.callNum, parameters);
+
+            MatrixLogHelper.LogInformation($"生成的{request.callNum}交易入参：\n{tempXmlParameter}");
+            var result = await _yhHelper.CallAsync(request.callNum, tempXmlParameter);
+            MatrixLogHelper.LogInformation($"{request.callNum}交易反参：\n{result.OutputXml}");
+
+            // 处理返回结果
+            if (result.AppCode != null && Convert.ToInt32(result.AppCode) > 0)
+            {
+                if (!File.Exists(outputFilePath))
+                {
+                    MatrixLogHelper.LogWarning($"文件不存在：{outputFilePath}");
+                    return MatrixWebResponse.Failure(null, "文件不存在");
+                }
+
+                MatrixLogHelper.LogInformation($"解析文件：{outputFilePath}");
+                var fileLength = new FileInfo(outputFilePath).Length;
+                MatrixLogHelper.LogInformation($"{request.callNum}输出文件大小：{fileLength} 字节");
+                var parsedData = await MatrixCommoFileTool.ReadTxtAsync(outputFilePath, request.callNum);
+                if (parsedData != null && parsedData.Count > 0)
+                {
+                    try
+                    {
+                        File.Delete(outputFilePath);
+                        MatrixLogHelper.LogInformation("文件已删除：{FilePath}", outputFilePath);
+                        return MatrixWebResponse.Success(parsedData);
+                    }
+                    catch (Exception ex)
+                    {
+                        MatrixLogHelper.LogError(ex, "删除文件失败：{FilePath}", outputFilePath);
+                        return MatrixWebResponse.Failure(result);
+                    }
+                }
+                else
+                {
+                    MatrixLogHelper.LogWarning($"{request.callNum}输出文件无有效数据行，保留文件供排查：{outputFilePath}（{fileLength} 字节）");
+                    return MatrixWebResponse.Success(new List<Dictionary<string, string>>());
+                }
+            }
+            return MatrixWebResponse.Failure(result);
+        }
 
         /// <summary>
         /// H28b交易-入院时间查询入出院信息(含异地)
